@@ -1,0 +1,6 @@
+{
+  "name": "Penguatan Digitalisasi Pembelajaran",
+  "description": "Presentasi infografis interaktif 16:9 dan panduan workshop 240 menit dari Optimalisasi Aset Sekolah hingga Media Pembelajaran Interaktif (MPI) Berbasis AI dan STEM, terintegrasi dengan ekspor Google Slides.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
