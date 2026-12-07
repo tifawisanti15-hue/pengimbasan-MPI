@@ -1,14 +1,17 @@
 import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
 import {
-  SLIDES,
-  SCHEDULE_240_MINUTES,
-  SEVEN_SCHOOL_ASSETS,
+  AI_ASSISTANTS,
   FOUR_LITERACY_PILLARS,
   MPI_CATEGORIES,
-  WORKSHOP_SEVEN_STEPS,
+  MPI_CYCLE_PHASES,
+  PRESENTER_INFO,
+  SEVEN_SCHOOL_ASSETS,
+  SLIDES,
   STEM_COMPONENTS,
+  STRAW_BRIDGE_GAME,
   WORKSHOP_PROMPT_TEMPLATES,
+  WORKSHOP_SEVEN_STEPS,
 } from '../data/presentationData';
 
 export interface ParsedSourceSlide {
@@ -90,7 +93,7 @@ async function fetchImageAsBase64DataUrl(path: string): Promise<string | null> {
 export async function downloadRedesignedPptx(): Promise<void> {
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_16x9';
-  pptx.author = 'Penguatan Digitalisasi Pembelajaran';
+  pptx.author = 'Tifa Wisanti S.Pd, M.Pd';
   pptx.title =
     'Penguatan Digitalisasi Pembelajaran: Dari Optimalisasi Aset Sekolah hingga Pengembangan MPI Berbasis AI dan STEM';
 
@@ -105,9 +108,12 @@ export async function downloadRedesignedPptx(): Promise<void> {
   const SLATE_600 = '475569';
   const SLATE_200 = 'E2E8F0';
 
+  const logoData = await fetchImageAsBase64DataUrl(PRESENTER_INFO.logoPath);
+
   for (const slide of SLIDES) {
     const pptSlide = pptx.addSlide();
     const isDark = slide.layout === 'cover' || slide.layout === 'reflection-closing';
+    const isCover = slide.layout === 'cover';
     pptSlide.background = { color: isDark ? NAVY : CANVAS };
 
     // Top accent bar
@@ -128,10 +134,34 @@ export async function downloadRedesignedPptx(): Promise<void> {
       line: { type: 'none' },
     });
 
-    // Kicker
-    pptSlide.addText(
-      `${slide.sectionLabel}  ·  ${slide.durationLabel}  ·  Slide ${String(slide.id).padStart(2, '0')} / ${SLIDES.length}`,
-      {
+    if (isCover) {
+      if (logoData) {
+        pptSlide.addImage({
+          data: logoData,
+          x: 0.5,
+          y: 0.25,
+          w: 0.7,
+          h: 0.7,
+        });
+      }
+      pptSlide.addText(`${PRESENTER_INFO.school}\n${PRESENTER_INFO.author}`, {
+        x: logoData ? 1.32 : 0.5,
+        y: 0.28,
+        w: 4.4,
+        h: 0.62,
+        fontSize: 12,
+        bold: true,
+        color: '5EEAD4',
+        fontFace: 'Plus Jakarta Sans',
+      });
+    } else {
+      const kickerParts = [
+        slide.sectionLabel,
+        slide.durationLabel,
+        `Slide ${String(slide.id).padStart(2, '0')} / ${SLIDES.length}`,
+      ].filter(Boolean);
+
+      pptSlide.addText(kickerParts.join('  ·  '), {
         x: 0.5,
         y: 0.25,
         w: 9,
@@ -140,18 +170,18 @@ export async function downloadRedesignedPptx(): Promise<void> {
         bold: true,
         color: isDark ? '5EEAD4' : TEAL,
         fontFace: 'IBM Plex Mono',
-      }
-    );
+      });
+    }
 
     const imgData = slide.imagePath ? await fetchImageAsBase64DataUrl(slide.imagePath) : null;
     const textW = imgData ? 5.3 : 9.0;
 
     pptSlide.addText(slide.title, {
       x: 0.5,
-      y: 0.55,
+      y: isCover ? 1.08 : 0.55,
       w: textW,
-      h: isDark ? 0.85 : 0.65,
-      fontSize: isDark ? 26 : 21,
+      h: isCover ? 0.9 : 0.65,
+      fontSize: isCover ? 24 : 21,
       bold: true,
       color: isDark ? WHITE : NAVY,
       fontFace: 'Plus Jakarta Sans',
@@ -159,7 +189,7 @@ export async function downloadRedesignedPptx(): Promise<void> {
 
     pptSlide.addText(slide.subtitle, {
       x: 0.5,
-      y: isDark ? 1.42 : 1.2,
+      y: isCover ? 2.02 : 1.2,
       w: textW,
       h: 0.52,
       fontSize: 12,
@@ -168,16 +198,30 @@ export async function downloadRedesignedPptx(): Promise<void> {
     });
 
     let items = slide.keyPoints;
-    if (slide.layout === 'schedule') {
-      items = SCHEDULE_240_MINUTES.map(
-        (b) => `${b.timeRange} (${b.durationMinutes}m) — ${b.title}`
-      );
+    if (slide.layout === 'straw-bridge-challenge') {
+      items = [
+        ...STRAW_BRIDGE_GAME.steps.map(
+          (s) => `Tahap ${s.step} — ${s.title}: ${s.detail}`
+        ),
+        `Alat & Bahan: ${STRAW_BRIDGE_GAME.materials.join(', ')}`,
+      ];
+    } else if (slide.layout === 'straw-bridge-meaning') {
+      items = [
+        ...slide.keyPoints,
+        `Makna: ${STRAW_BRIDGE_GAME.reflection}`,
+      ];
     } else if (slide.layout === 'asset-mindset') {
       items = SEVEN_SCHOOL_ASSETS.map((a) => `${a.index}. ${a.name}: ${a.detail}`);
     } else if (slide.layout === 'digital-literacy') {
       items = FOUR_LITERACY_PILLARS.map((p) => `${p.title} (${p.indonesian}): ${p.summary}`);
     } else if (slide.layout === 'mpi-development') {
-      items = MPI_CATEGORIES.map((c) => `${c.title}: ${c.desc}`);
+      items = [
+        'Aktivitas Pembuka: Ayo bermain game Kahoot! terlebih dahulu (buka kahoot.it & masukkan PIN).',
+        ...MPI_CYCLE_PHASES.map((p) => `${p.step}: ${p.shortDesc}`),
+        ...MPI_CATEGORIES.map((c) => `${c.title}: ${c.desc}`),
+      ];
+    } else if (slide.layout === 'ai-utilization') {
+      items = AI_ASSISTANTS.map((a) => `${a.name} (${a.role}): ${a.desc}`);
     } else if (slide.layout === 'workshop-practice') {
       items = [
         ...WORKSHOP_SEVEN_STEPS.map((s) => `${s.step}. ${s.title}: ${s.detail}`),
@@ -187,8 +231,8 @@ export async function downloadRedesignedPptx(): Promise<void> {
       items = STEM_COMPONENTS.map((c) => `${c.letter} — ${c.name} (${c.role}): ${c.desc}`);
     }
 
-    const cardY = isDark ? 2.05 : 1.82;
-    const cardH = isDark ? 3.0 : 3.25;
+    const cardY = isCover ? 2.65 : 1.82;
+    const cardH = isCover ? 2.45 : 3.25;
 
     pptSlide.addShape(pptx.ShapeType.roundRect, {
       x: 0.5,
@@ -249,7 +293,9 @@ export async function downloadRedesignedPptx(): Promise<void> {
     }
 
     pptSlide.addText(
-      'Penguatan Digitalisasi Pembelajaran · Optimalisasi Aset Sekolah hingga MPI Berbasis AI & STEM',
+      isCover
+        ? PRESENTER_INFO.school
+        : 'Penguatan Digitalisasi Pembelajaran · Optimalisasi Aset Sekolah hingga MPI Berbasis AI & STEM',
       {
         x: 0.5,
         y: 5.28,
@@ -269,6 +315,6 @@ export async function downloadRedesignedPptx(): Promise<void> {
   }
 
   await pptx.writeFile({
-    fileName: 'Penguatan-Digitalisasi-Pembelajaran-240Menit.pptx',
+    fileName: 'Penguatan-Digitalisasi-Pembelajaran-SMP-IBU.pptx',
   });
 }

@@ -1,12 +1,15 @@
 import {
-  SLIDES,
-  SlideDefinition,
-  SCHEDULE_240_MINUTES,
-  SEVEN_SCHOOL_ASSETS,
+  AI_ASSISTANTS,
   FOUR_LITERACY_PILLARS,
   MPI_CATEGORIES,
-  WORKSHOP_SEVEN_STEPS,
+  MPI_CYCLE_PHASES,
+  PRESENTER_INFO,
+  SEVEN_SCHOOL_ASSETS,
+  SLIDES,
   STEM_COMPONENTS,
+  STRAW_BRIDGE_GAME,
+  SlideDefinition,
+  WORKSHOP_SEVEN_STEPS,
 } from '../data/presentationData';
 
 export interface GoogleSlidesExportProgress {
@@ -89,7 +92,6 @@ async function uploadLocalImageToDrive(
     const fileData = (await uploadRes.json()) as { id?: string };
     if (!fileData.id) return null;
 
-    // Grant read access so Google Slides API renderer can fetch the image URL
     const permRes = await fetch(
       `https://www.googleapis.com/drive/v3/files/${fileData.id}/permissions`,
       {
@@ -252,10 +254,20 @@ function buildRectangleRequest(
 
 function getExtraStructuredSummary(slide: SlideDefinition): string[] {
   switch (slide.layout) {
-    case 'schedule':
-      return SCHEDULE_240_MINUTES.map(
-        (b) => `${b.timeRange} (${b.durationMinutes}m) — ${b.title}`
-      );
+    case 'straw-bridge-challenge':
+      return [
+        ...STRAW_BRIDGE_GAME.steps.map(
+          (s) => `Tahap ${s.step} — ${s.title}: ${s.detail}`
+        ),
+        `Alat & Bahan: ${STRAW_BRIDGE_GAME.materials.join(', ')}`,
+      ];
+    case 'straw-bridge-game':
+      return slide.keyPoints;
+    case 'straw-bridge-meaning':
+      return [
+        ...slide.keyPoints,
+        `Makna Permainan: ${STRAW_BRIDGE_GAME.reflection}`,
+      ];
     case 'asset-mindset':
       return SEVEN_SCHOOL_ASSETS.map((a) => `${a.index}. ${a.name}: ${a.detail}`);
     case 'digital-literacy':
@@ -263,7 +275,13 @@ function getExtraStructuredSummary(slide: SlideDefinition): string[] {
         (p) => `${p.title} (${p.indonesian}): ${p.summary}`
       );
     case 'mpi-development':
-      return MPI_CATEGORIES.map((c) => `${c.title} — ${c.desc}`);
+      return [
+        'Aktivitas Pembuka: Ayo bermain game Kahoot! terlebih dahulu (buka kahoot.it dan masukkan PIN Game).',
+        ...MPI_CYCLE_PHASES.map((p) => `${p.step}: ${p.shortDesc}`),
+        ...MPI_CATEGORIES.map((c) => `${c.title} — ${c.desc}`),
+      ];
+    case 'ai-utilization':
+      return AI_ASSISTANTS.map((a) => `${a.name} (${a.role}): ${a.desc}`);
     case 'workshop-practice':
       return WORKSHOP_SEVEN_STEPS.map((s) => `${s.step}. ${s.title}: ${s.detail}`);
     case 'stem-integration':
@@ -283,7 +301,7 @@ export async function exportDeckToGoogleSlides(
 ): Promise<GoogleSlidesExportResult> {
   const title =
     options.presentationTitle ||
-    'Penguatan Digitalisasi Pembelajaran — Pengimbasan 240 Menit';
+    'Penguatan Digitalisasi Pembelajaran — SMP IBU';
   const totalSteps = SLIDES.length + 3;
 
   options.onProgress?.({
@@ -313,17 +331,19 @@ export async function exportDeckToGoogleSlides(
   const presentationId = presentation.presentationId;
   const defaultSlideId = presentation.slides?.[0]?.objectId;
 
-  // Optional upload of generated illustrations to Drive for Google Slides embedding
   const imageUrlMap = new Map<string, string>();
   if (options.includeImages !== false) {
     options.onProgress?.({
-      stage: 'Mengunggah ilustrasi presentasi ke Google Drive...',
+      stage: 'Mengunggah ilustrasi & logo sekolah ke Google Drive...',
       current: 2,
       total: totalSteps,
     });
 
     const uniqueImages = Array.from(
-      new Set(SLIDES.map((s) => s.imagePath).filter((p): p is string => Boolean(p)))
+      new Set([
+        PRESENTER_INFO.logoPath,
+        ...SLIDES.map((s) => s.imagePath).filter((p): p is string => Boolean(p)),
+      ])
     );
 
     for (let i = 0; i < uniqueImages.length; i++) {
@@ -350,6 +370,7 @@ export async function exportDeckToGoogleSlides(
   SLIDES.forEach((slide, idx) => {
     const slideId = `slide_${slide.id}_${idx}`;
     const isDarkSlide = slide.layout === 'cover' || slide.layout === 'reflection-closing';
+    const isCover = slide.layout === 'cover';
 
     options.onProgress?.({
       stage: `Menyusun Slide ${slide.id}/${SLIDES.length}: ${slide.title}`,
@@ -395,25 +416,73 @@ export async function exportDeckToGoogleSlides(
       )
     );
 
-    // Kicker / section metadata
-    batchRequests.push(
-      ...buildTextBoxRequests(
-        slideId,
-        `${slideId}_kicker`,
-        `${slide.sectionLabel}  ·  ${slide.durationLabel}  ·  Slide ${String(slide.id).padStart(2, '0')} / ${SLIDES.length}`,
-        { x: 36, y: 20, w: 648, h: 22 },
-        {
-          fontSize: 9.5,
-          bold: true,
-          color: isDarkSlide ? { red: 94 / 255, green: 234 / 255, blue: 212 / 255 } : RGB_TEAL,
-          fontFamily: 'IBM Plex Mono',
-        }
-      )
-    );
-
     const driveImageUrl = slide.imagePath ? imageUrlMap.get(slide.imagePath) : undefined;
+    const driveLogoUrl = isCover ? imageUrlMap.get(PRESENTER_INFO.logoPath) : undefined;
     const hasImage = Boolean(driveImageUrl);
     const contentWidth = hasImage ? 380 : 648;
+
+    if (isCover) {
+      // Cover: SMP IBU Logo + "oleh Tifa Wisanti S.Pd, M.Pd" (NO "Sampul Presentasi · 240 Menit · Slide 01 / 13")
+      if (driveLogoUrl) {
+        batchRequests.push({
+          createImage: {
+            objectId: `${slideId}_logo`,
+            url: driveLogoUrl,
+            elementProperties: {
+              pageObjectId: slideId,
+              size: {
+                width: { magnitude: 48, unit: 'PT' },
+                height: { magnitude: 48, unit: 'PT' },
+              },
+              transform: {
+                scaleX: 1,
+                scaleY: 1,
+                translateX: 36,
+                translateY: 22,
+                unit: 'PT',
+              },
+            },
+          },
+        });
+      }
+
+      batchRequests.push(
+        ...buildTextBoxRequests(
+          slideId,
+          `${slideId}_presenter`,
+          `${PRESENTER_INFO.school}\n${PRESENTER_INFO.author}`,
+          { x: driveLogoUrl ? 94 : 36, y: 24, w: 320, h: 42 },
+          {
+            fontSize: 11,
+            bold: true,
+            color: { red: 94 / 255, green: 234 / 255, blue: 212 / 255 },
+            fontFamily: 'Plus Jakarta Sans',
+          }
+        )
+      );
+    } else {
+      // Non-cover slides keep section kicker
+      const kickerParts = [
+        slide.sectionLabel,
+        slide.durationLabel,
+        `Slide ${String(slide.id).padStart(2, '0')} / ${SLIDES.length}`,
+      ].filter(Boolean);
+
+      batchRequests.push(
+        ...buildTextBoxRequests(
+          slideId,
+          `${slideId}_kicker`,
+          kickerParts.join('  ·  '),
+          { x: 36, y: 20, w: 648, h: 22 },
+          {
+            fontSize: 9.5,
+            bold: true,
+            color: isDarkSlide ? { red: 94 / 255, green: 234 / 255, blue: 212 / 255 } : RGB_TEAL,
+            fontFamily: 'IBM Plex Mono',
+          }
+        )
+      );
+    }
 
     // Slide Title
     batchRequests.push(
@@ -421,9 +490,9 @@ export async function exportDeckToGoogleSlides(
         slideId,
         `${slideId}_title`,
         slide.title,
-        { x: 36, y: 44, w: contentWidth, h: isDarkSlide ? 56 : 44 },
+        { x: 36, y: isCover ? 80 : 44, w: contentWidth, h: isCover ? 64 : 44 },
         {
-          fontSize: isDarkSlide ? 24 : 20,
+          fontSize: isCover ? 23 : isDarkSlide ? 22 : 20,
           bold: true,
           color: isDarkSlide ? RGB_WHITE : RGB_NAVY,
           fontFamily: 'Plus Jakarta Sans',
@@ -437,7 +506,7 @@ export async function exportDeckToGoogleSlides(
         slideId,
         `${slideId}_subtitle`,
         slide.subtitle,
-        { x: 36, y: isDarkSlide ? 102 : 88, w: contentWidth, h: 38 },
+        { x: 36, y: isCover ? 146 : isDarkSlide ? 96 : 88, w: contentWidth, h: 42 },
         {
           fontSize: 11.5,
           bold: false,
@@ -449,8 +518,8 @@ export async function exportDeckToGoogleSlides(
 
     // Structured points card
     const points = getExtraStructuredSummary(slide);
-    const bodyCardY = isDarkSlide ? 150 : 134;
-    const bodyCardH = isDarkSlide ? 215 : 235;
+    const bodyCardY = isCover ? 196 : isDarkSlide ? 148 : 134;
+    const bodyCardH = isCover ? 172 : isDarkSlide ? 218 : 235;
 
     batchRequests.push(
       ...buildRectangleRequest(
@@ -528,7 +597,9 @@ export async function exportDeckToGoogleSlides(
       ...buildTextBoxRequests(
         slideId,
         `${slideId}_footer`,
-        'Penguatan Digitalisasi Pembelajaran · Optimalisasi Aset Sekolah hingga MPI Berbasis AI & STEM',
+        isCover
+          ? PRESENTER_INFO.school
+          : 'Penguatan Digitalisasi Pembelajaran · Optimalisasi Aset Sekolah hingga MPI Berbasis AI & STEM',
         { x: 36, y: 380, w: 648, h: 18 },
         {
           fontSize: 8,
@@ -556,7 +627,6 @@ export async function exportDeckToGoogleSlides(
     throw new Error(`Gagal mengisi slide ke Google Slides (${batchRes.status}): ${errText}`);
   }
 
-  // Fetch created slides to populate Speaker Notes (panduan fasilitator 240 menit)
   options.onProgress?.({
     stage: 'Menambahkan catatan fasilitator pada setiap slide...',
     current: totalSteps,

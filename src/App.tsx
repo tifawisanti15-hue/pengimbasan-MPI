@@ -131,7 +131,7 @@ export default function App() {
       setPptxStatusMsg(
         `Berhasil memuat ${parsed.slideCount} slide dari ${parsed.fileName}`
       );
-      setActiveSlideId(13);
+      setActiveSlideId(15);
     } catch {
       setPptxStatusMsg(
         'Gagal membaca file. Pastikan file berformat .pptx yang valid.'
@@ -199,18 +199,18 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setActiveSlideId(4)}
+              onClick={() => setActiveSlideId(5)}
               className={`transition-colors hover:text-[#0F2544] whitespace-nowrap shrink-0 ${
-                activeSlideId === 4 ? 'text-[#0F2544] underline underline-offset-4' : ''
+                activeSlideId === 5 ? 'text-[#0F2544] underline underline-offset-4' : ''
               }`}
             >
-              Jadwal 240m
+              Game Sedotan
             </button>
             <button
               type="button"
-              onClick={() => setActiveSlideId(9)}
+              onClick={() => setActiveSlideId(11)}
               className={`transition-colors hover:text-[#0F2544] whitespace-nowrap shrink-0 ${
-                activeSlideId === 9 ? 'text-[#0F2544] underline underline-offset-4' : ''
+                activeSlideId === 11 ? 'text-[#0F2544] underline underline-offset-4' : ''
               }`}
             >
               Praktik MPI
@@ -369,7 +369,7 @@ export default function App() {
           <aside className="rounded-2xl border border-slate-200 bg-white p-3 lg:col-span-3 no-print">
             <div className="mb-2.5 flex items-center justify-between px-1.5">
               <h2 className="font-display text-xs font-bold text-[#0F2544]">
-                Daftar 13 Slide Pengimbasan
+                Daftar {SLIDES.length} Slide Pengimbasan
               </h2>
               <span className="font-mono-tabular text-[11px] text-slate-500">
                 16:9

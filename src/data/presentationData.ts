@@ -2,7 +2,9 @@ export type SlideLayoutType =
   | 'cover'
   | 'objectives'
   | 'concept-map'
-  | 'schedule'
+  | 'straw-bridge-challenge'
+  | 'straw-bridge-game'
+  | 'straw-bridge-meaning'
   | 'asset-mindset'
   | 'digital-literacy'
   | 'mpi-development'
@@ -12,14 +14,6 @@ export type SlideLayoutType =
   | 'publication-followup'
   | 'reflection-closing'
   | 'references';
-
-export interface ScheduleBlock {
-  timeRange: string;
-  durationMinutes: number;
-  title: string;
-  focus: string;
-  category: 'pembukaan' | 'materi' | 'praktik' | 'penutup';
-}
 
 export interface SlideDefinition {
   id: number;
@@ -36,6 +30,12 @@ export interface SlideDefinition {
   isAdditionalNote?: string;
 }
 
+export const PRESENTER_INFO = {
+  author: 'oleh Tifa Wisanti S.Pd, M.Pd',
+  school: 'SMP IBU Pakusari - Jember',
+  logoPath: '/assets/aistudio/WhatsApp_Image_2026-12-07_at_20.06.26_891466b4.jpeg',
+} as const;
+
 export const GENERATED_IMAGES = {
   cover: '/src/assets/images/cover_teacher_training_1796608218653.jpg',
   sevenAssets: '/src/assets/images/seven_school_assets_1796608219875.jpg',
@@ -45,64 +45,102 @@ export const GENERATED_IMAGES = {
   stemScene: '/src/assets/images/stem_integration_scene_1796608220894.jpg',
 } as const;
 
-export const SCHEDULE_240_MINUTES: ScheduleBlock[] = [
+export const STRAW_BRIDGE_GAME = {
+  materials: [
+    '10 batang sedotan plastik/kertas per kelompok',
+    'Selotip secukupnya untuk penyambung',
+    'Gunting (opsional) dan penggaris',
+    'Benda uji beban (mis. botol air kecil / buku tipis)',
+  ],
+  steps: [
+    {
+      step: '01',
+      title: 'Bentuk Tim & Terima 10 Sedotan',
+      detail: 'Setiap kelompok hanya dibekali tepat 10 sedotan dan selotip.',
+    },
+    {
+      step: '02',
+      title: 'Rancang Struktur (3 Menit)',
+      detail: 'Diskusikan bentuk segitiga/penopang agar jembatan kuat dan stabil.',
+    },
+    {
+      step: '03',
+      title: 'Rakit Jembatan (7 Menit)',
+      detail: 'Susun dan rekatkan 10 sedotan hingga membentang di antara dua tumpuan.',
+    },
+    {
+      step: '04',
+      title: 'Uji Beban & Refleksi Makna',
+      detail: 'Uji kekuatan jembatan di bagian tengah dan bahas strategi terbaiknya.',
+    },
+  ],
+  reflection:
+    'Sebagaimana 10 sedotan yang terbatas mampu menjadi jembatan kokoh lewat kreativitas, keterbatasan sarana di sekolah dapat diatasi dengan pola pikir berbasis aset dan kolaborasi.',
+};
+
+export const MPI_CYCLE_PHASES = [
   {
-    timeRange: '00:00 – 00:15',
-    durationMinutes: 15,
-    title: 'Pembukaan & Tujuan Pengimbasan',
-    focus: 'Konteks pelatihan 3 hari (21 JP) dan peta alur 5 materi utama',
-    category: 'pembukaan',
+    step: '1. Siswa Mencoba',
+    shortDesc: 'Siswa klik tombol, geser ukuran, atau pilih jawaban langsung.',
+    visualTitle: 'Aksi Awal di Layar',
+    visualDetail:
+      'Siswa tidak hanya membaca, tetapi langsung menyentuh tombol sakelar, menggeser slider, atau memilih opsi pada layar laptop/HP.',
+    visualBadge: 'Tahap 1 · Aktivitas Siswa',
+    imagePath: GENERATED_IMAGES.mpiDevices,
+    imageCaption: 'Siswa menggeser kontrol geometri atau memilih jawaban kuis langsung pada perangkat.',
   },
   {
-    timeRange: '00:15 – 00:45',
-    durationMinutes: 30,
-    title: 'Materi 1 · Pola Pikir Berbasis Aset',
-    focus: 'Pergeseran pola pikir dan pemetaan 7 aset/modal sekolah',
-    category: 'materi',
+    step: '2. Media Menanggapi',
+    shortDesc: 'Media langsung mengolah pilihan siswa secara otomatis.',
+    visualTitle: 'Respon Cepat dari Media',
+    visualDetail:
+      'Tanpa menunggu lama, media belajar langsung membaca input siswa dan menyiapkan perubahan tampilan yang sesuai.',
+    visualBadge: 'Tahap 2 · Proses di Layar',
+    imagePath: GENERATED_IMAGES.aiWorkshop,
+    imageCaption: 'Alur media bekerja di balik layar untuk menyesuaikan hasil dengan pilihan siswa.',
   },
   {
-    timeRange: '00:45 – 01:15',
-    durationMinutes: 30,
-    title: 'Materi 2 · Penguatan Literasi Digital',
-    focus: 'Empat pilar literasi digital (Skills, Culture, Ethics, Safety)',
-    category: 'materi',
+    step: '3. Muncul Hasil Nyata',
+    shortDesc: 'Gambar berubah dan muncul penjelasan singkat yang mudah dipahami.',
+    visualTitle: 'Umpan Balik Visual & Ramah',
+    visualDetail:
+      'Lampu menyala lebih terang, grafik bergerak, atau muncul petunjuk ringan yang membantu siswa memahami sebab-akibat.',
+    visualBadge: 'Tahap 3 · Umpan Balik Langsung',
+    imagePath: GENERATED_IMAGES.mpiDevices,
+    imageCaption: 'Layar menampilkan perubahan grafik, nyala simulasi, atau skor kuis secara seketika.',
   },
   {
-    timeRange: '01:15 – 01:45',
-    durationMinutes: 30,
-    title: 'Materi 3 · Pengembangan MPI',
-    focus: 'Komponen, kategori, dan siklus interaksi pengguna-sistem',
-    category: 'materi',
+    step: '4. Belajar & Mengulang',
+    shortDesc: 'Siswa tahu bagian mana yang tepat dan bebas mencoba lagi sampai paham.',
+    visualTitle: 'Pemahaman Mandiri',
+    visualDetail:
+      'Siswa tidak takut salah karena bisa langsung memperbaiki percobaannya hingga menemukan konsep yang benar.',
+    visualBadge: 'Tahap 4 · Penguatan Konsep',
+    imagePath: GENERATED_IMAGES.digitalLiteracy,
+    imageCaption: 'Siswa berdiskusi bersama guru dan teman setelah melihat hasil uji coba di layar.',
+  },
+] as const;
+
+export const AI_ASSISTANTS = [
+  {
+    name: 'ChatGPT',
+    role: 'Asisten Pembuat Prompt',
+    accent: 'navy',
+    desc: 'Membantu guru menyusun, merapikan, dan memperjelas kalimat prompt agar instruksi lebih terstruktur sebelum dipakai membuat media.',
   },
   {
-    timeRange: '01:45 – 02:10',
-    durationMinutes: 25,
-    title: 'Materi 4 · Pemanfaatan AI untuk MPI',
-    focus: 'Demonstrasi Gemini AI & Canva AI serta anatomi prompting',
-    category: 'materi',
+    name: 'Gemini AI',
+    role: 'Asisten Konsep & Prototipe',
+    accent: 'teal',
+    desc: 'Membantu merumuskan tujuan belajar, alur storyboard, bank soal adaptif, hingga draf kode simulasi interaktif berbasis web.',
   },
   {
-    timeRange: '02:10 – 03:15',
-    durationMinutes: 65,
-    title: 'Sesi Praktik · Membuat MPI Berbasis AI',
-    focus: 'Workshop 7 langkah hingga menghasilkan prototipe MPI siap uji',
-    category: 'praktik',
+    name: 'Canva AI',
+    role: 'Asisten Visual & Tata Letak',
+    accent: 'orange',
+    desc: 'Membantu membuat ilustrasi pendukung, ikonografi, infografis, dan elemen tata letak visual agar media semakin menarik.',
   },
-  {
-    timeRange: '03:15 – 03:40',
-    durationMinutes: 25,
-    title: 'Materi 5 · Integrasi MPI & STEM',
-    focus: 'Keterpaduan Science, Technology, Engineering, Mathematics',
-    category: 'materi',
-  },
-  {
-    timeRange: '03:40 – 04:00',
-    durationMinutes: 20,
-    title: 'Publikasi, Tindak Lanjut & Refleksi',
-    focus: 'Strategi berbagi di komunitas belajar dan komitmen kelas',
-    category: 'penutup',
-  },
-];
+] as const;
 
 export const SEVEN_SCHOOL_ASSETS = [
   {
@@ -179,24 +217,44 @@ export const FOUR_LITERACY_PILLARS = [
 
 export const MPI_CATEGORIES = [
   {
-    title: 'Simulasi & Lab Virtual',
-    desc: 'Memodelkan fenomena abstrak atau eksperimen berisiko tinggi agar siswa dapat mengubah variabel secara langsung.',
+    title: 'Simulasi dan Lab Virtual',
+    desc: 'Memodelkan fenomena abstrak atau eksperimen agar siswa dapat mencoba mengubah ukuran secara aman.',
     example: 'Simulasi rangkaian listrik, reaksi asam-basa, atau gerak parabola.',
+    sampleTitle: 'Contoh: Lab Virtual Rangkaian Listrik & Geometri',
+    sampleFlow:
+      'Siswa menggeser besar tegangan atau panjang sisi segitiga di layar, lalu melihat nyala lampu dan luas bangun berubah seketika.',
+    imagePath: GENERATED_IMAGES.mpiDevices,
+    imageCaption: 'Tampilan lab virtual dan eksplorasi geometri yang merespons geseran siswa.',
   },
   {
     title: 'Game Edukasi',
-    desc: 'Mengemas tantangan konsep ke dalam mekanik skor, level, dan misi untuk meningkatkan motivasi belajar.',
-    example: 'Misi pemecahan teka-teki pecahan atau petualangan ekosistem.',
+    desc: 'Mengemas tantangan konsep ke dalam permainan skor, level, dan misi agar siswa semakin antusias.',
+    example: 'Misi teka-teki pecahan atau petualangan ekosistem.',
+    sampleTitle: 'Contoh: Misi Petualangan Ekosistem & Pecahan',
+    sampleFlow:
+      'Siswa menyelesaikan tantangan tiap level untuk membuka lencana, mengumpulkan poin kelompok, dan berdiskusi mencari strategi.',
+    imagePath: GENERATED_IMAGES.cover,
+    imageCaption: 'Siswa atau guru berkolaborasi memecahkan misi pembelajaran berbasis tantangan.',
   },
   {
-    title: 'Kuis & Asesmen Adaptif',
-    desc: 'Menyajikan pertanyaan dengan umpan balik langsung dan penjelasan konseptual pada setiap pilihan jawaban.',
-    example: 'Diagnostik cepat dengan jalur pengayaan atau remedial otomatis.',
+    title: 'Kuis dan Asesmen Adaptif',
+    desc: 'Menyajikan pertanyaan seperti Kahoot! dengan skor langsung dan penjelasan di tiap jawaban.',
+    example: 'Kuis diagnostik cepat dengan pembahasan otomatis.',
+    sampleTitle: 'Contoh: Kuis Interaktif ala Kahoot! & Diagnostik',
+    sampleFlow:
+      'Setelah siswa memilih jawaban di HP/laptop, layar langsung menampilkan benar/salah beserta pembahasan singkat untuk memperkuat pemahaman.',
+    imagePath: GENERATED_IMAGES.aiWorkshop,
+    imageCaption: 'Kartu kuis interaktif dengan umpan balik langsung dan progres belajar siswa.',
   },
   {
-    title: 'Modul Eksploratif',
-    desc: 'Bahan ajar multimedia non-linear yang memadukan teks ringkas, diagram interaktif, audio, dan cek pemahaman.',
-    example: 'Peta konsep interaktif sistem tata surya atau anatomi tumbuhan.',
+    title: 'Modul Eksplorasi',
+    desc: 'Bahan ajar multimedia yang memadukan teks ringkas, gambar interaktif, audio, dan cek pemahaman.',
+    example: 'Peta konsep interaktif tata surya atau anatomi tumbuhan.',
+    sampleTitle: 'Contoh: Modul Eksplorasi Sistem Tata Surya & STEM',
+    sampleFlow:
+      'Siswa bebas mengeklik bagian gambar atau komponen STEM untuk membaca penjelasan singkat, mendengar narasi, lalu mengerjakan cek pemahaman.',
+    imagePath: GENERATED_IMAGES.stemScene,
+    imageCaption: 'Visual interaktif yang bisa diklik siswa untuk mengeksplorasi konsep per bagian.',
   },
 ];
 
@@ -219,7 +277,7 @@ export const WORKSHOP_SEVEN_STEPS = [
   {
     step: 4,
     title: 'Menyusun Prompt',
-    detail: 'Susun instruksi terstruktur memuat peran, jenjang, komponen interaksi, dan desain visual.',
+    detail: 'Susun instruksi terstruktur dengan bantuan ChatGPT agar peran, interaksi, dan tampilan jelas.',
   },
   {
     step: 5,
@@ -304,21 +362,21 @@ export const SLIDES: SlideDefinition[] = [
   {
     id: 1,
     slug: 'cover',
-    sectionLabel: 'Sampul Presentasi',
+    sectionLabel: 'Sampul',
     title: 'PENGUATAN DIGITALISASI PEMBELAJARAN',
     subtitle:
       'Dari Optimalisasi Aset Sekolah hingga Pengembangan Media Pembelajaran Interaktif Berbasis AI dan STEM',
-    durationLabel: '240 Menit · 4 Jam Pengimbasan',
+    durationLabel: '',
     layout: 'cover',
     imagePath: GENERATED_IMAGES.cover,
     imageCaption: 'Kolaborasi guru dalam lokakarya digitalisasi pembelajaran menggunakan laptop dan tablet.',
     keyPoints: [
+      'Disusun oleh Tifa Wisanti S.Pd, M.Pd · SMP IBU Pakusari - Jember.',
       'Program pengimbasan hasil pelatihan intensif 3 hari (21 JP) kepada rekan sejawat guru.',
-      'Dirancang terpadu untuk sesi pengimbasan berdurasi 4 jam (240 menit).',
       'Menghubungkan pola pikir aset, literasi digital, MPI, AI, dan pendekatan STEM.',
     ],
     speakerNotes:
-      'Mulai sesi dengan menyapa peserta, menjelaskan latar belakang pelatihan 3 hari (21 JP), serta menyampaikan bahwa dalam 4 jam ke depan peserta tidak hanya menyimak teori tetapi langsung mempraktikkan pembuatan prototipe MPI berbasis AI.',
+      'Mulai sesi dengan menyapa peserta, memperkenalkan pengimbasan dari SMP IBU oleh Tifa Wisanti S.Pd, M.Pd, serta menjelaskan bahwa peserta akan berlatih langsung membuat prototipe MPI berbasis AI.',
   },
   {
     id: 2,
@@ -358,25 +416,57 @@ export const SLIDES: SlideDefinition[] = [
   },
   {
     id: 4,
-    slug: 'jadwal',
-    sectionLabel: 'Manajemen Waktu',
-    title: 'Jadwal Kegiatan Pengimbasan 4 Jam',
-    subtitle: 'Alokasi terstruktur 240 menit dengan fokus sesi praktik membuat MPI selama 65 menit',
-    durationLabel: 'Total 240 Menit',
-    layout: 'schedule',
+    slug: 'tantangan-10-sedotan',
+    sectionLabel: 'Aktivitas Pemantik · 10 Menit',
+    title: 'Tantangan Jembatan 10 Sedotan',
+    subtitle: 'Merakit jembatan penghubung menggunakan 10 sedotan dalam batas waktu 10 menit',
+    durationLabel: 'Menit 05–15 · 10 Menit',
+    layout: 'straw-bridge-challenge',
     keyPoints: [
-      'Total waktu pengimbasan adalah 240 menit (4 jam pelatihan efektif).',
-      'Sesi pemaparan konsep dan demonstrasi disusun ringkas agar memberi ruang praktik.',
-      'Alokasi terbesar (65 menit) difokuskan pada praktik langsung membuat MPI dengan AI.',
-      'Ditutup dengan integrasi STEM, rencana publikasi, dan refleksi komitmen guru.',
+      'Bentuk kelompok kecil dan terima tepat 10 batang sedotan serta selotip.',
+      'Rancang struktur penyangga berbentuk segitiga selama 3 menit pertama.',
+      'Rakit jembatan selama 7 menit hingga mampu membentang di antara dua tumpuan.',
+      'Gunakan penghitung waktu 10 menit sebelum masuk ke simulasi dan uji beban.',
     ],
     speakerNotes:
-      'Jaga disiplin waktu di setiap segmen. Pastikan transisi menuju sesi praktik menit ke-130 berjalan lancar dengan tautan atau contoh prompt yang sudah siap digunakan peserta.',
-    isAdditionalNote:
-      'Catatan transparansi: Rincian distribusi menit antarsegmen disusun sebagai panduan fasilitasi agar genap 240 menit dengan porsi sesi praktik 65 menit sesuai ketentuan pengimbasan.',
+      'Putar penghitung waktu 10 menit sebagai pengatur tempo permainan. Setelah waktu perakitan selesai atau bersamaan dengan praktik kelompok, lanjutkan ke game interaktif di Slide 5 dan refleksi maknanya di Slide 6.',
   },
   {
     id: 5,
+    slug: 'misi-jembatan-sedotan',
+    sectionLabel: 'Game Edukatif Interaktif · Ice Breaking',
+    title: 'MISI JEMBATAN SEDOTAN: TANTANGAN 10 SEDOTAN',
+    subtitle: 'Berperan sebagai insinyur muda membangun jembatan penghubung dua tepi sungai dengan tepat 10 sedotan',
+    durationLabel: 'Permainan Interaktif',
+    layout: 'straw-bridge-game',
+    keyPoints: [
+      'Gunakan tepat maksimal 10 sedotan berwarna melalui drag and drop atau klik titik penyangga.',
+      'Putar posisi sedotan secara horizontal, vertikal, atau diagonal membentuk struktur terkuat.',
+      'Jalankan tombol Uji Kekuatan untuk melihat reaksi animasi jembatan saat diberi beban.',
+      'Amati, evaluasi umpan balik, perbaiki rancangan, lalu lihat skor serta refleksi di halaman hasil.',
+    ],
+    speakerNotes:
+      'Ajak peserta mencoba langsung game interaktif Misi Jembatan Sedotan: mulai dari halaman judul, baca petunjuk struktur segitiga, susun maksimal 10 sedotan di atas sungai, lalu uji kekuatan beban untuk mengevaluasi hasilnya.',
+  },
+  {
+    id: 6,
+    slug: 'makna-permainan-sedotan',
+    sectionLabel: 'Refleksi Aktivitas Pemantik',
+    title: 'Makna Permainan Jembatan 10 Sedotan',
+    subtitle: 'Menghubungkan pengalaman tantangan 10 sedotan ke pola pikir berbasis aset dan pembelajaran STEM',
+    durationLabel: 'Refleksi Sebelum Materi 1',
+    layout: 'straw-bridge-meaning',
+    keyPoints: [
+      '10 sedotan melambangkan sumber daya yang terbatas namun tetap bisa dioptimalkan secara kreatif.',
+      'Bentuk segitiga penyangga mengajarkan pentingnya struktur kokoh (Engineering & Mathematics STEM).',
+      'Proses uji coba dan memperbaiki rancangan menumbuhkan kebiasaan belajar aktif melalui eksperimen.',
+      'Kerja sama tim mencerminkan modal sosial sekolah dalam mendorong inovasi pembelajaran.',
+    ],
+    speakerNotes:
+      'Ajak peserta merefleksikan makna permainan setelah mencoba merakit jembatan 10 sedotan: keterbatasan alat bukan penghalang inovasi jika kita mampu berkolaborasi dan memaksimalkan potensi yang ada sebelum masuk ke Materi 1 (Pola Pikir Berbasis Aset).',
+  },
+  {
+    id: 7,
     slug: 'pola-pikir-aset',
     sectionLabel: 'Materi 1 · 30 Menit',
     title: 'Pola Pikir Berbasis Aset Sekolah',
@@ -395,7 +485,7 @@ export const SLIDES: SlideDefinition[] = [
       'Ajak guru berdiskusi 5 menit: aset apa yang sudah ada di sekolah masing-masing (misal gawai siswa/guru, komunitas belajar, atau lingkungan sekitar) yang bisa langsung dipakai menjalankan MPI.',
   },
   {
-    id: 6,
+    id: 8,
     slug: 'literasi-digital',
     sectionLabel: 'Materi 2 · 30 Menit',
     title: 'Penguatan Empat Pilar Literasi Digital',
@@ -414,45 +504,45 @@ export const SLIDES: SlideDefinition[] = [
       'Berikan penekanan pada Digital Ethics dan Safety saat menggunakan AI: guru wajib memeriksa kembali kebenaran ilmiah konten dan tidak pernah mengunggah identitas pribadi siswa ke layanan AI publik.',
   },
   {
-    id: 7,
+    id: 9,
     slug: 'pengembangan-mpi',
     sectionLabel: 'Materi 3 · 30 Menit',
     title: 'Pengembangan Media Pembelajaran Interaktif',
-    subtitle: 'Mengubah penyampaian satu arah menjadi siklus interaksi aktif antara siswa dan sistem',
+    subtitle: 'Diawali bermain game Kahoot!, lalu memahami alur belajar aktif antara siswa dan media',
     durationLabel: 'Menit 75–105',
     layout: 'mpi-development',
     imagePath: GENERATED_IMAGES.mpiDevices,
     imageCaption: 'Mockup MPI pada laptop, tablet, dan smartphone: lab virtual, eksplorasi geometri, dan kuis adaptif.',
     keyPoints: [
-      'MPI memadukan multimedia dengan kontrol navigasi dan respons timbal balik bagi siswa.',
-      'Siklus interaksi meliputi: Aksi/Input Siswa → Pemrosesan Sistem → Umpan Balik → Refleksi.',
-      'Empat kategori utama: Simulasi/Lab Virtual, Game Edukasi, Kuis Adaptif, dan Modul Eksploratif.',
-      'Desain MPI harus responsif agar dapat diakses melalui laptop, tablet, maupun smartphone.',
+      'Aktivitas Pembuka: Peserta bermain game Kahoot! untuk merasakan langsung interaksi dan umpan balik cepat.',
+      'Siklus ringan MPI: Siswa Mencoba → Media Menanggapi → Muncul Hasil Nyata → Belajar & Mengulang.',
+      'Empat bentuk pengembangan: Simulasi dan Lab Virtual, Game Edukasi, Kuis dan Asesmen Adaptif, serta Modul Eksplorasi.',
+      'Desain MPI dibuat ramah layar laptop, tablet, maupun smartphone siswa.',
     ],
     speakerNotes:
-      'Bedakan media pasif (seperti PDF atau video statis) dengan MPI yang benar-benar memberi kesempatan siswa mengubah parameter, mencoba, mendapat umpan balik instan, dan menyimpulkan sendiri.',
+      'Ajak peserta bermain Kahoot! singkat terlebih dahulu (5 menit) sebelum menjelaskan teori MPI. Setelah selesai bermain, tanyakan apa yang membuat Kahoot! seru, lalu klik tiap tahap siklus dan bentuk MPI di slide ini.',
   },
   {
-    id: 8,
+    id: 10,
     slug: 'pemanfaatan-ai',
     sectionLabel: 'Materi 4 · 25 Menit',
     title: 'Pemanfaatan AI untuk Membuat MPI',
-    subtitle: 'Kolaborasi kecerdasan pedagogis guru dengan Gemini AI dan Canva AI melalui prompting efektif',
+    subtitle: 'Kolaborasi guru bersama ChatGPT, Gemini AI, dan Canva AI melalui prompting terstruktur',
     durationLabel: 'Menit 105–130',
     layout: 'ai-utilization',
     imagePath: GENERATED_IMAGES.aiWorkshop,
     imageCaption: 'Proses transformasi prompt terstruktur menjadi storyboard, kuis, dan modul interaktif.',
     keyPoints: [
-      'Guru berperan sebagai perancang tujuan belajar dan kurator akurasi materi.',
-      'Gemini AI membantu merumuskan skenario, bank soal adaptif, serta prototipe interaktif.',
+      'ChatGPT berperan sebagai asisten pembuat prompt untuk merumuskan instruksi yang rapi dan jelas.',
+      'Gemini AI membantu menyusun skenario, bank soal adaptif, serta prototipe simulasi interaktif.',
       'Canva AI membantu menyiapkan ilustrasi, infografis, dan elemen tata letak visual.',
-      'Kualitas keluaran AI sangat bergantung pada kejelasan struktur prompt yang ditulis guru.',
+      'Guru tetap menjadi perancang tujuan belajar dan kurator kebenaran materi.',
     ],
     speakerNotes:
-      'Lakukan demonstrasi singkat langsung di layar: tunjukkan bagaimana prompt yang terlalu umum menghasilkan materi dangkal, dibandingkan prompt terstruktur yang menghasilkan storyboard & simulasi siap pakai.',
+      'Tunjukkan contoh alur praktis: mulai dengan meminta bantuan ChatGPT merapikan kalimat prompt MPI, lalu jalankan prompt tersebut di Gemini AI untuk membuat prototipenya dan Canva AI untuk mempercantik visualnya.',
   },
   {
-    id: 9,
+    id: 11,
     slug: 'praktik-workshop',
     sectionLabel: 'Sesi Praktik · 65 Menit',
     title: 'Workshop Membuat MPI Menggunakan AI',
@@ -465,12 +555,12 @@ export const SLIDES: SlideDefinition[] = [
       'Uji langsung prototipe pada ukuran layar laptop maupun smartphone siswa.',
     ],
     speakerNotes:
-      'Alokasikan 65 menit penuh: 10 menit menentukan tujuan & storyboard, 15 menit menyusun prompt, 25 menit membangun & memodifikasi prototipe dengan AI, dan 15 menit uji coba antarteman serta perbaikan.',
+      'Alokasikan 65 menit penuh: 10 menit menentukan tujuan & storyboard, 15 menit menyusun prompt (bisa dibantu ChatGPT), 25 menit membangun & memodifikasi prototipe dengan Gemini AI & Canva AI, dan 15 menit uji coba antarteman serta perbaikan.',
     isAdditionalNote:
       'Catatan transparansi: Contoh prompt siap salin dan simulator mini di layar mockup merupakan perangkat bantu demonstrasi workshop untuk mempermudah praktik guru.',
   },
   {
-    id: 10,
+    id: 12,
     slug: 'integrasi-stem',
     sectionLabel: 'Materi 5 · 25 Menit',
     title: 'Integrasi MPI dengan Pendekatan STEM',
@@ -489,7 +579,7 @@ export const SLIDES: SlideDefinition[] = [
       'Tunjukkan bahwa integrasi STEM tidak hanya untuk guru IPA atau Matematika; guru lintas mapel dapat berkolaborasi merancang tantangan proyek nyata dengan MPI sebagai jembatan eksplorasi.',
   },
   {
-    id: 11,
+    id: 13,
     slug: 'publikasi-tindak-lanjut',
     sectionLabel: 'Implementasi Berkelanjutan',
     title: 'Publikasi dan Rencana Tindak Lanjut',
@@ -506,7 +596,7 @@ export const SLIDES: SlideDefinition[] = [
       'Dorong peserta menetapkan tenggat realistis dalam 2 minggu ke depan: satu kali uji coba di kelas dan satu sesi berbagi singkat pada pertemuan komunitas belajar sekolah.',
   },
   {
-    id: 12,
+    id: 14,
     slug: 'refleksi-penutup',
     sectionLabel: 'Refleksi & Komitmen',
     title: 'Refleksi dan Penutup',
@@ -522,7 +612,7 @@ export const SLIDES: SlideDefinition[] = [
       'Minta 2–3 guru membacakan komitmen refleksi singkatnya secara sukarela. Tutup sesi dengan apresiasi atas karya prototipe yang telah dihasilkan selama workshop 65 menit.',
   },
   {
-    id: 13,
+    id: 15,
     slug: 'referensi',
     sectionLabel: 'Rujukan & Transparansi',
     title: 'Referensi Sumber Materi',
