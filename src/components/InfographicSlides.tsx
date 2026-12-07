@@ -189,7 +189,7 @@ export function InfographicSlideView({
       </div>
 
       {/* Main Slide Body */}
-      <div className="flex flex-1 flex-col justify-between p-6 md:p-8 lg:p-10">
+      <div className="flex flex-1 flex-col justify-between p-4 sm:p-6 md:p-8 lg:p-10">
         {/* Header Metadata + Title (Omitted on Cover per request) */}
         {slide.layout !== 'cover' ? (
           <div className="mb-5">
@@ -213,7 +213,7 @@ export function InfographicSlideView({
 
             <div className="mt-2 max-w-4xl">
               <h2
-                className={`font-display text-2xl font-bold tracking-tight md:text-3xl ${
+                className={`font-display text-xl font-bold tracking-tight sm:text-2xl md:text-3xl ${
                   isDarkSlide ? 'text-white' : 'text-[#0F2544]'
                 }`}
               >
@@ -233,12 +233,12 @@ export function InfographicSlideView({
         {/* Dynamic Slide Content By Layout */}
         <div className="flex-1">
           {slide.layout === 'cover' && (
-            <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+            <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
               <div className="flex flex-col justify-between lg:col-span-6">
                 <div>
                   {/* School Logo & Presenter Identity */}
                   <div className="mb-5 flex items-center gap-4">
-                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-white p-1 shadow-sm">
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white p-1 shadow-sm sm:h-16 sm:w-16">
                       <img
                         src={PRESENTER_INFO.logoPath}
                         alt="Logo SMP IBU Pakusari Jember"
@@ -249,23 +249,23 @@ export function InfographicSlideView({
                       <p className="font-display text-sm font-bold text-teal-300">
                         {PRESENTER_INFO.school}
                       </p>
-                      <p className="mt-0.5 text-base font-semibold text-white">
+                      <p className="mt-0.5 text-sm font-semibold text-white sm:text-base">
                         {PRESENTER_INFO.author}
                       </p>
                     </div>
                   </div>
 
-                  <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-white md:text-4xl lg:text-[2.55rem]">
+                  <h1 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl md:text-4xl lg:text-[2.55rem]">
                     {slide.title}
                   </h1>
-                  <p className="mt-4 text-base leading-relaxed text-teal-100 md:text-lg">
+                  <p className="mt-3 text-sm leading-relaxed text-teal-100 sm:mt-4 sm:text-base md:text-lg">
                     {slide.subtitle}
                   </p>
                 </div>
 
-                <div className="mt-8 grid grid-cols-3 gap-3 border-t border-white/15 pt-5">
+                <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/15 pt-5 sm:mt-8 sm:grid-cols-4">
                   <div>
-                    <div className="font-mono-tabular text-xl font-bold text-orange-400">
+                    <div className="font-mono-tabular text-lg font-bold text-orange-400 sm:text-xl">
                       21 JP
                     </div>
                     <div className="mt-0.5 text-xs text-slate-300">
@@ -273,7 +273,7 @@ export function InfographicSlideView({
                     </div>
                   </div>
                   <div>
-                    <div className="font-mono-tabular text-xl font-bold text-teal-300">
+                    <div className="font-mono-tabular text-lg font-bold text-teal-300 sm:text-xl">
                       5 Materi
                     </div>
                     <div className="mt-0.5 text-xs text-slate-300">
@@ -281,11 +281,19 @@ export function InfographicSlideView({
                     </div>
                   </div>
                   <div>
-                    <div className="font-mono-tabular text-xl font-bold text-white">
+                    <div className="font-mono-tabular text-lg font-bold text-white sm:text-xl">
                       SMP IBU
                     </div>
                     <div className="mt-0.5 text-xs text-slate-300">
                       Pakusari - Jember
+                    </div>
+                  </div>
+                  <div>
+                    <div className="font-mono-tabular text-lg font-bold text-teal-300 sm:text-xl">
+                      PC & HP
+                    </div>
+                    <div className="mt-0.5 text-xs text-slate-300">
+                      Akses Komputer & HP
                     </div>
                   </div>
                 </div>

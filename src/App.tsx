@@ -12,10 +12,14 @@ import {
   Play,
   Pause,
   RotateCcw,
+  QrCode,
+  List,
+  X,
 } from 'lucide-react';
 import { SLIDES } from './data/presentationData';
 import { InfographicSlideView } from './components/InfographicSlides';
 import { GoogleSlidesExportModal } from './components/GoogleSlidesExportModal';
+import { DeviceAccessModal } from './components/DeviceAccessModal';
 import { initGoogleAuth } from './services/googleAuth';
 import {
   downloadRedesignedPptx,
@@ -23,11 +27,25 @@ import {
   parseSourcePptx,
 } from './services/pptxTools';
 
+function getInitialSlideIdFromUrl(): number {
+  if (typeof window === 'undefined') return 1;
+  const params = new URLSearchParams(window.location.search);
+  const raw = Number(params.get('slide'));
+  if (Number.isInteger(raw) && raw >= 1 && raw <= SLIDES.length) {
+    return raw;
+  }
+  return 1;
+}
+
 export default function App() {
-  const [activeSlideId, setActiveSlideId] = useState<number>(1);
+  const [activeSlideId, setActiveSlideId] = useState<number>(
+    getInitialSlideIdFromUrl
+  );
   const [showSpeakerNotes, setShowSpeakerNotes] = useState<boolean>(true);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isExportModalOpen, setIsExportModalOpen] = useState<boolean>(false);
+  const [isAccessModalOpen, setIsAccessModalOpen] = useState<boolean>(false);
+  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState<boolean>(false);
 
   // Google Workspace Auth state (token kept strictly in memory)
   const [googleUser, setGoogleUser] = useState<User | null>(null);
@@ -57,6 +75,18 @@ export default function App() {
     );
     return () => unsubscribe();
   }, []);
+
+  // Keep ?slide= query parameter synced so links work identically on PC & HP
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (activeSlideId === 1) {
+      url.searchParams.delete('slide');
+    } else {
+      url.searchParams.set('slide', String(activeSlideId));
+    }
+    window.history.replaceState({}, '', url.toString());
+  }, [activeSlideId]);
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -164,7 +194,7 @@ export default function App() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Top Bar Contract: 3 exact zones separated by gap-8 */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs no-print">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-6 py-3.5">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 sm:gap-8 sm:px-6 sm:py-3.5">
           {/* Zone 1: Single-line Brand Wordmark */}
           <a
             href="#slide-stage"
@@ -172,7 +202,7 @@ export default function App() {
               e.preventDefault();
               setActiveSlideId(1);
             }}
-            className="font-display text-lg font-bold tracking-tight text-[#0F2544] whitespace-nowrap shrink-0"
+            className="font-display text-base font-bold tracking-tight text-[#0F2544] sm:text-lg whitespace-nowrap shrink-0"
           >
             Penguatan Digitalisasi
           </a>
@@ -222,7 +252,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsExportModalOpen(true)}
-              className="rounded-lg bg-[#EA580C] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-700 whitespace-nowrap shrink-0"
+              className="rounded-lg bg-[#EA580C] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-orange-700 sm:px-4 whitespace-nowrap shrink-0"
             >
               Ekspor Google Slides
             </button>
@@ -233,7 +263,7 @@ export default function App() {
       {/* Main Presentation Studio Workspace */}
       <main
         id="slide-stage"
-        className="mx-auto max-w-[1440px] px-4 py-5 md:px-6"
+        className="mx-auto max-w-[1440px] px-3 pt-4 pb-24 sm:px-4 md:px-6 lg:py-5"
       >
         {/* Workspace Control Bar (below header) */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 no-print">
@@ -341,6 +371,15 @@ export default function App() {
 
             <button
               type="button"
+              onClick={() => setIsAccessModalOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-teal-600 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-900 hover:bg-teal-100 whitespace-nowrap shrink-0"
+            >
+              <QrCode className="h-3.5 w-3.5 text-teal-700" />
+              <span>Akses HP & Komputer</span>
+            </button>
+
+            <button
+              type="button"
               onClick={handleToggleFullscreen}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F2544] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#16325B] whitespace-nowrap shrink-0"
             >
@@ -363,10 +402,10 @@ export default function App() {
           </div>
         ) : null}
 
-        {/* Layout: Left 13-Slide Navigator + Center Widescreen Stage */}
+        {/* Layout: Left Slide Navigator (Desktop) + Center Widescreen Stage */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-          {/* Left Slide Index Rail */}
-          <aside className="rounded-2xl border border-slate-200 bg-white p-3 lg:col-span-3 no-print">
+          {/* Left Slide Index Rail (Desktop only; mobile uses bottom bar & slide drawer) */}
+          <aside className="hidden rounded-2xl border border-slate-200 bg-white p-3 lg:block lg:col-span-3 no-print">
             <div className="mb-2.5 flex items-center justify-between px-1.5">
               <h2 className="font-display text-xs font-bold text-[#0F2544]">
                 Daftar {SLIDES.length} Slide Pengimbasan
@@ -510,6 +549,138 @@ export default function App() {
           </div>
         </div>
       </main>
+
+      {/* Sticky Bottom Bar for Smartphone / HP Quick Navigation */}
+      {!isFullscreen ? (
+        <nav
+          aria-label="Navigasi cepat HP"
+          className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-slate-200 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur-xs lg:hidden no-print"
+        >
+          <button
+            type="button"
+            onClick={() => setActiveSlideId((p) => Math.max(1, p - 1))}
+            disabled={activeSlideId === 1}
+            aria-label="Slide sebelumnya"
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-[#0F2544] disabled:opacity-40"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            <span>Prev</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileDrawerOpen(true)}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#0F2544] px-3 py-2 text-xs font-semibold text-white"
+          >
+            <List className="h-3.5 w-3.5 text-teal-300" />
+            <span className="font-mono-tabular">
+              Slide {String(activeSlideId).padStart(2, '0')} / {SLIDES.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsAccessModalOpen(true)}
+            aria-label="Buka QR Code untuk HP & Komputer"
+            className="inline-flex items-center justify-center rounded-xl border border-teal-600 bg-teal-50 p-2 text-teal-800"
+          >
+            <QrCode className="h-4 w-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              setActiveSlideId((p) => Math.min(SLIDES.length, p + 1))
+            }
+            disabled={activeSlideId === SLIDES.length}
+            aria-label="Slide berikutnya"
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-[#0F2544] disabled:opacity-40"
+          >
+            <span>Next</span>
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </nav>
+      ) : null}
+
+      {/* Mobile Slide Picker Drawer */}
+      {isMobileDrawerOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end bg-slate-950/60 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Daftar Slide Presentasi"
+        >
+          <div className="max-h-[82vh] w-full overflow-y-auto rounded-t-2xl bg-white p-4 shadow-2xl">
+            <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 className="font-display text-sm font-bold text-[#0F2544]">
+                  Pilih Slide ({SLIDES.length} Slide)
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  Ketuk judul slide untuk langsung berpindah
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsMobileDrawerOpen(false)}
+                aria-label="Tutup daftar slide"
+                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {SLIDES.map((s) => {
+                const isActive = s.id === activeSlideId;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveSlideId(s.id);
+                      setIsMobileDrawerOpen(false);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className={`flex flex-col rounded-xl border px-3 py-2.5 text-left transition-colors ${
+                      isActive
+                        ? 'border-teal-600 bg-[#0F2544] text-white'
+                        : 'border-slate-200 bg-slate-50 text-slate-800'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span
+                        className={`font-mono-tabular font-bold ${
+                          isActive ? 'text-teal-300' : 'text-teal-700'
+                        }`}
+                      >
+                        Slide {String(s.id).padStart(2, '0')}
+                      </span>
+                      <span
+                        className={`font-mono-tabular ${
+                          isActive ? 'text-slate-300' : 'text-slate-500'
+                        }`}
+                      >
+                        {s.durationLabel}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-xs font-semibold leading-snug">
+                      {s.title}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      <DeviceAccessModal
+        isOpen={isAccessModalOpen}
+        onClose={() => setIsAccessModalOpen(false)}
+        activeSlideId={activeSlideId}
+        activeSlideTitle={currentSlide.title}
+        totalSlides={SLIDES.length}
+      />
 
       <GoogleSlidesExportModal
         isOpen={isExportModalOpen}
